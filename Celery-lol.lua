@@ -1121,8 +1121,6 @@ RunService:BindToRenderStep("applehub_zoom", ZOOM_PRIORITY, function()
 	end)
 end)
 
--- Camera Offset — raise your view above cover on your screen only.
--- Server still sees you at your real position; only Camera.CFrame moves up.
 RunService:BindToRenderStep("applehub_camOffset", ZOOM_PRIORITY + 100, function()
 	if getgenv()._appleHubGen ~= MY_GEN then return end
 	if not CONFIG.CamOffset or not _camOffset.active then return end
@@ -1657,7 +1655,6 @@ local function ensurePanel()
 	local primary = makeCard(weaponRow, 160, 154, 1)
 	local secondary = makeCard(weaponRow, 160, 108, 2)
 
-	-- armour row
 	local gearRow = Instance.new("Frame")
 	gearRow.Size = UDim2.new(1, 0, 0, 92)
 	gearRow.BackgroundTransparency = 1
@@ -1686,7 +1683,6 @@ local function ensurePanel()
 	_panel.stroke = rs
 	_panel.uiscale = uiscale
 
-	-- dragging
 	local dragging, dragStart, startPos = false, nil, nil
 	root.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
