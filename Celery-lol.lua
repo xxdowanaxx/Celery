@@ -157,9 +157,9 @@ local CONFIG = {
 	ZoomKey    = "LeftControl",
 	ZoomFOV    = 10,
 
-	CamOffset   = false,   -- elevate camera on your screen only
+	CamOffset   = false,   
 	CamOffsetKey= "LeftAlt",
-	CamOffsetH  = 20,      -- studs up
+	CamOffsetH  = 20,      
 
 	
 	SkyboxEnabled   = false,
@@ -1154,22 +1154,15 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
--- ============================================================================
--- Inventory ESP (additive feature) — weapon / attachments / armor / gear
--- Reads only replicated data: model attributes (Equipped, HelmetLevel,
--- VestLevel, BackpackLevel, Ghillie, Kills) + CombatGear weapon models.
--- Ammo is client-local, so it only appears for the local player's own weapon.
--- ============================================================================
-local INV = {
 	Enabled  = false,
-	Panel    = true,   -- draggable target panel (icons)
-	TextStack = false, -- old per-model text list, off by default
+	Panel    = true,   
+	TextStack = false, 
 	Weapon   = true,
 	Armor    = true,
 	Ammo     = true,
 	Kills    = false,
 	Distance = true,
-	Scale    = 1.0,    -- target panel size multiplier (UIScale on the root)
+	Scale    = 1.0,    
 	Color    = Color3.fromRGB(255, 255, 255),
 }
 
@@ -1206,8 +1199,6 @@ local function invArmorText(m)
 	return s
 end
 
--- Ammo is client-local: no model carries it, so it lives in its own fixed HUD
--- for the local player instead of a per-model overlay line.
 local function invAmmoState()
 	if not WeaponClientService or not WeaponClientService.getState then return nil end
 	local ok, st = pcall(WeaponClientService.getState)
@@ -1255,8 +1246,7 @@ local function renderInventory()
 	local fov = tonumber(CONFIG.AimbotFOV) or 150
 	for _, m in ipairs(targetModels()) do
 		seen[m] = true
-		-- never draw the stack on our own character: in third person the model is on
-		-- screen, so the aimbot FOV test would pass and the overlay would sit on us.
+
 		local isSelf = (m == LP.Character)
 		if isSelf then
 			local sd = _invDraw[m]
@@ -1330,16 +1320,6 @@ local function renderInventory()
 	renderAmmoHud(cam)
 end
 
--- ============================================================================
--- Target panel (additive) — one draggable box that shows the person inside the
--- aimbot FOV: both main weapons, their armour, and an ammo box under the weapon
--- they are holding. Icons come from the game's own UIKit.Photos atlas, so the
--- art matches the in-game inventory exactly.
--- ============================================================================
--- Icon atlases, extracted from the game's own UIKit.Photos table. Own images are
--- {assetId, x, y, w, h}; atlas entries are {sheetIndex, x, y, w, h} into ATLAS_ID.
--- Hard-coded on purpose: the Photos module needs Instance capability, which this
--- render thread does not have.
 local ATLAS_ID = {
 	[1] = "rbxassetid://116324416999671",
 	[2] = "rbxassetid://98154313410794",
@@ -1601,7 +1581,7 @@ local function makeGearCard(parent, width, height, order)
 	return { card = card, icon = icon, level = level }
 end
 
--- ============================================================================
+
 local function ensurePanel()
 	if _panel.gui and _panel.gui.Parent then return _panel.gui end
 	local parent = panelParent()
@@ -1634,8 +1614,6 @@ local function ensurePanel()
 	rs.Thickness = 1
 	rs.Parent = root
 
-	-- whole-panel scaler; the slider writes UIScale.Scale and everything inside
-	-- resizes with it while the drag maths stays in unscaled screen pixels
 	local uiscale = Instance.new("UIScale")
 	uiscale.Scale = tonumber(INV.Scale) or 1
 	uiscale.Parent = root
@@ -1653,7 +1631,6 @@ local function ensurePanel()
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.Parent = root
 
-	-- header: name + distance + kills
 	local header = Instance.new("Frame")
 	header.Size = UDim2.new(1, 0, 0, 20)
 	header.BackgroundTransparency = 1
@@ -1666,7 +1643,6 @@ local function ensurePanel()
 	local distLabel = makeLabel(header, UDim2.fromOffset(70, 20), UDim2.new(1, -70, 0, 0), 14, Enum.Font.GothamBold, Enum.TextXAlignment.Right)
 	distLabel.TextColor3 = Color3.fromRGB(196, 196, 204)
 
-	-- weapon row: primary (with ammo box) + secondary
 	local weaponRow = Instance.new("Frame")
 	weaponRow.Size = UDim2.new(1, 0, 0, 154)
 	weaponRow.BackgroundTransparency = 1
@@ -1732,10 +1708,6 @@ local function ensurePanel()
 	return gui
 end
 
--- Menu toggles drive the panel directly. Weapon hides the whole weapon row, Armor
--- hides the helmet/vest/backpack row, Ammo collapses the ammo box and shrinks the
--- primary card to secondary height. Rows are hidden rather than emptied so the
--- UIListLayout closes the gap and the panel shrinks instead of showing dead space.
 local function syncPanelLayout()
 	if not _panel.root then return end
 	local showWeapon = INV.Weapon ~= false
@@ -1874,9 +1846,6 @@ local function renderPanel()
 	end
 end
 
--- Prime the weapon config module and build the panel here, at load time. Inside the
--- RenderStepped thread this executor lacks module/Instance capability, so require()
--- and Instance.new() have to happen on the loading thread instead.
 pcall(invWeaponConfig)
 pcall(ensurePanel)
 
@@ -2118,10 +2087,6 @@ addColorPicker("Name Text", "text")
 addColorPicker("Head Dot", "dot")
 addColorPicker("Tracer", "tracer")
 
--- Inventory ESP — additive feature (does not modify existing ESP)
--- LEFT column on purpose: the right column is already at 529px of canvas inside a
--- 509px view (Bot Elements + Colors), so anything appended there gets clipped.
--- The left column only uses ~214px, so the whole group fits with no scrolling.
 local invGroup = Tabs.ESP:AddLeftGroupbox("Inventory ESP")
 invGroup:AddToggle("Inv_Enabled", {
 	Text = "Enable Inventory ESP",
@@ -2295,9 +2260,6 @@ lightGroup:AddSlider("Visuals_FogStart", {
 	Callback = function(v) CONFIG.FogStart = v end,
 })
 
-
--- Camera Offset — raise your view above cover on your screen only.
--- Server still sees you at your real position; only Camera.CFrame moves up.
 local camOffsetGroup = Tabs.Visuals:AddLeftGroupbox("Camera Offset")
 camOffsetGroup:AddToggle("CamOffset_Enabled", {
 	Text = "Enable Camera Offset",
